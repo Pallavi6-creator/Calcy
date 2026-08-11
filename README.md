@@ -101,3 +101,91 @@ html,body{height:100%;margin:0;background:linear-gradient(180deg,#071028 0%, #07
   transition:transform .06s ease, box-shadow .06s;
   user-select:none;
   box-shadow:*
+
+
+  // Simple calculator logic
+const display = document.getElementById('display');
+const keys = document.querySelector('.keys');
+
+let expression = '';
+
+function updateDisplay() {
+  display.textContent = expression === '' ? '0' : expression;
+}
+
+function appendValue(val) {
+  // Prevent too long expressions
+  if (expression.length > 60) return;
+  expression += val;
+  updateDisplay();
+}
+
+function clearAll() {
+  expression = '';
+  updateDisplay();
+}
+
+function deleteLast() {
+  expression = expression.slice(0, -1);
+  updateDisplay();
+}
+
+function calculate() {
+  if (!expression) return;
+  // Convert × and ÷ to * and /
+  const sanitized = expression.replace(/×/g, '*').replace(/÷/g, '/');
+
+  // Allow only digits, operators, parentheses, decimal point, and spaces
+  if (!/^[0-9+\-*/().\s]+$/.test(sanitized)) {
+    display.textContent = 'Error';
+    expression = '';
+    return;
+  }
+
+  try {
+    // Use Function constructor to evaluate the math expression
+    // This is simple and ok for local use because we've validated allowed chars.
+    const result = Function(`"use strict"; return (${sanitized})`)();
+    expression = String(result);
+    updateDisplay();
+  } catch (e) {
+    display.textContent = 'Error';
+    expression = '';
+  }
+}
+
+// Button click handling
+keys.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+
+  const action = btn.dataset.action;
+  const value = btn.dataset.value;
+
+  if (action === 'clear') {
+    clearAll();
+  } else if (action === 'delete') {
+    deleteLast();
+  } else if (action === 'calculate') {
+    calculate();
+  } else if (value !== undefined) {
+    appendValue(value);
+  }
+});
+
+// Keyboard support
+window.addEventListener('keydown', (e) => {
+  const key = e.key;
+  if ((/^[0-9]$/).test(key)) {
+    appendValue(key);
+    return;
+  }
+  if (key === '.') { appendValue('.'); return; }
+  if (key === '+') { appendValue('+'); return; }
+  if (key === '-') { appendValue('-'); return; }
+  if (key === '*') { appendValue('×'); return; } // show × but internally convert
+  if (key === '/') { appendValue('÷'); return; }
+  if (key === 'Enter' || key === '=') { e.preventDefault(); calculate(); return; }
+  if (key === 'Backspace') { deleteLast(); return; }
+  if (key === 'Escape
+  
